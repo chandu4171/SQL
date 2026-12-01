@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexBank - Banking Management System</title>
+  <!-- Google Fonts & Tailwind-like CSS variables / FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+        <div class="brand-text">
+          <h2>ApexBank</h2>
+          <span class="badge-sub">Management Suite</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-section-title">MAIN MENU</div>
+        <a href="#dashboard" class="nav-item active" data-view="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#customers" class="nav-item" data-view="customers">
+          <i class="fa-solid fa-users"></i>
+          <span>Customers</span>
+        </a>
+        <a href="#accounts" class="nav-item" data-view="accounts">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Accounts</span>
+        </a>
+        <a href="#transactions" class="nav-item" data-view="transactions">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          <span>Transactions</span>
+        </a>
+        <a href="#loans" class="nav-item" data-view="loans">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+          <span>Loans</span>
+        </a>
+        <a href="#employees" class="nav-item" data-view="employees">
+          <i class="fa-solid fa-user-tie"></i>
+          <span>Staff & Branches</span>
+        </a>
+
+        <div class="nav-section-title">DATABASE & SQL</div>
+        <a href="#views" class="nav-item" data-view="views">
+          <i class="fa-solid fa-table-cells"></i>
+          <span>Database Views</span>
+        </a>
+        <a href="#sql-runner" class="nav-item" data-view="sql-runner">
+          <i class="fa-solid fa-terminal"></i>
+          <span>SQL Query Console</span>
+          <span class="badge-pill">Live</span>
+        </a>
+        <a href="#reports" class="nav-item" data-view="reports">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Reports & Analytics</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-status-card">
+          <div class="status-indicator online" id="dbStatusDot"></div>
+          <div class="db-status-info">
+            <span class="db-status-title">MySQL 8.0</span>
+            <span class="db-status-sub" id="dbStatusText">Connected</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="menu-toggle" id="menuToggle">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="page-title-area">
+            <h1 id="pageTitle">Executive Dashboard</h1>
+            <p id="pageSubtitle">Real-time overview of customers, deposits, loans & transactions</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="globalSearch" placeholder="Search customers, accounts, loans...">
+          </div>
+          <button class="btn btn-secondary" id="btnRefreshData" title="Refresh all data">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button class="btn btn-primary" id="btnNewTransactionModal">
+            <i class="fa-solid fa-plus"></i>
+            <span>New Transaction</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- View Container -->
+      <div class="content-scroll">
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="content-view active">
+          <!-- KPI Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon bg-blue">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div class="stat-details">
+                <span class="stat-label">Total Customers</span>
+                <h3 class="stat-value" id="kpiTotalCustomers">--</h3>
+                <span class="stat-hint"><i class="fa-solid fa-circle-check text-success"></i> Active records</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon bg-emerald">
+                <i class="fa-solid fa-vault"></i>
+              </div>
+              <div class="stat-details">
+                <span class="stat-label">Total Deposits Held</span>
+                <h3 class="stat-value" id="kpiTotalBalance">--</h3>
+                <span class="stat-hint"><i class="fa-solid fa-arrow-up text-success"></i> Procedure 4 output</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon bg-amber">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+              </div>
+              <div class="stat-details">
+                <span class="stat-label">Total Loans Disbursed</span>
+                <h3 class="stat-value" id="kpiTotalLoans">--</h3>
+                <span class="stat-hint"><i class="fa-solid fa-percent text-warning"></i> Active loan contracts</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon bg-purple">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </div>
+              <div class="stat-details">
+                <span class="stat-label">Total Transactions</span>
+                <h3 class="stat-value" id="kpiTotalTransactions">--</h3>
+                <span class="stat-hint"><i class="fa-solid fa-shield-halved text-info"></i> Verified audit trail</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="dashboard-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Branch Deposits Breakdown</h3>
+                  <p class="card-subtitle">Aggregated balance distribution across branch networks</p>
+                </div>
+                <span class="badge">Doc Report 4</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="branchChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Monthly Cash Flow Volumes</h3>
+                  <p class="card-subtitle">Comparative deposits vs withdrawals by month</p>
+                </div>
+                <span class="badge">Doc Report 3</span>
+              </div>
+              <div class="card-body">
+                <div class="chart-container">
+                  <canvas id="monthlyChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Grid: Quick Procedure Actions & Recent Transactions -->
+          <div class="dashboard-split">
+            <div class="card table-card flex-2">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Recent Transactions</h3>
+                  <p class="card-subtitle">Real-time banking ledger feed</p>
+                </div>
+                <a href="#transactions" class="btn btn-sm btn-outline">View All</a>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="dashboardTxTable">
+                    <thead>
+                      <tr>
+                        <th>Tx ID</th>
+                        <th>Customer</th>
+                        <th>Account</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td colspan="6" class="text-center py-4">Loading ledger data...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card flex-1">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Quick Stored Procedures</h3>
+                  <p class="card-subtitle">Execute document procedures directly</p>
+                </div>
+              </div>
+              <div class="card-body procedure-actions">
+                <button class="proc-btn" id="btnQuickInsertCustomer">
+                  <div class="proc-icon"><i class="fa-solid fa-user-plus"></i></div>
+                  <div class="proc-text">
+                    <strong>sp_insert_customer</strong>
+                    <span>Register new customer via procedure</span>
+                  </div>
+                </button>
+
+                <button class="proc-btn" id="btnQuickUpdateBalance">
+                  <div class="proc-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+                  <div class="proc-text">
+                    <strong>sp_update_account_balance</strong>
+                    <span>Update balance with validation</span>
+                  </div>
+                </button>
+
+                <button class="proc-btn" id="btnQuickCalcBankBalance">
+                  <div class="proc-icon"><i class="fa-solid fa-calculator"></i></div>
+                  <div class="proc-text">
+                    <strong>sp_calculate_total_bank_balance</strong>
+                    <span>Run OUT parameter calculation</span>
+                  </div>
+                </button>
+
+                <button class="proc-btn" id="btnQuickListAccs">
+                  <div class="proc-icon"><i class="fa-solid fa-list-check"></i></div>
+                  <div class="proc-text">
+                    <strong>sp_list_customer_accounts</strong>
+                    <span>Query accounts for specific customer</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: CUSTOMERS ==================== -->
+        <section id="view-customers" class="content-view">
+          <div class="view-header">
+            <div class="filter-pills" id="customerFilters">
+              <button class="pill active" data-filter="all">All Customers</button>
+              <button class="pill" data-filter="hyderabad"><i class="fa-solid fa-location-dot"></i> Hyderabad Only (Doc Query)</button>
+              <button class="pill" data-filter="no-accounts"><i class="fa-solid fa-user-slash"></i> No Accounts (Doc Subquery)</button>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-danger-outline" id="btnDeleteCustomersNoAccounts" title="Doc Delete Requirement">
+                <i class="fa-solid fa-trash-can"></i> Delete Customers with No Accounts
+              </button>
+              <button class="btn btn-primary" id="btnOpenAddCustomerModal">
+                <i class="fa-solid fa-plus"></i> Add Customer (Procedure 1)
+              </button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="data-table" id="customersTable">
+                  <thead>
+                    <tr>
+                      <th>Customer ID</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Phone</th>
+                      <th>Address / City</th>
+                      <th>Registration Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="7" class="text-center py-4">Loading customer records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ACCOUNTS ==================== -->
+        <section id="view-accounts" class="content-view">
+          <div class="view-header">
+            <div class="filter-pills" id="accountFilters">
+              <button class="pill active" data-filter="all">All Accounts</button>
+              <button class="pill" data-filter="gt-50000"><i class="fa-solid fa-arrow-trend-up"></i> Balance &gt; 50,000 (Doc Query)</button>
+              <button class="pill" data-filter="savings"><i class="fa-solid fa-piggy-bank"></i> Savings Accounts (Doc Query)</button>
+              <button class="pill" data-filter="no-transactions"><i class="fa-solid fa-ban"></i> No Transactions (Doc Subquery)</button>
+              <button class="pill" data-filter="above-avg"><i class="fa-solid fa-chart-simple"></i> Balance &gt; Average (Doc Subquery)</button>
+            </div>
+            <div class="view-actions">
+              <button class="btn btn-danger-outline" id="btnDeleteInactiveAccounts" title="Doc Delete Requirement">
+                <i class="fa-solid fa-trash-can"></i> Delete Inactive Zero-Bal Accounts
+              </button>
+              <button class="btn btn-primary" id="btnOpenAddAccountModal">
+                <i class="fa-solid fa-plus"></i> Open New Account
+              </button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="data-table" id="accountsTable">
+                  <thead>
+                    <tr>
+                      <th>Account ID</th>
+                      <th>Customer</th>
+                      <th>Branch</th>
+                      <th>Account Type</th>
+                      <th>Balance (₹)</th>
+                      <th>Opening Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="7" class="text-center py-4">Loading account records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: TRANSACTIONS ==================== -->
+        <section id="view-transactions" class="content-view">
+          <div class="view-header">
+            <div class="filter-pills" id="transactionFilters">
+              <button class="pill active" data-filter="all">All Transactions</button>
+              <button class="pill" data-filter="high-value"><i class="fa-solid fa-gem"></i> High Value (&ge; 25,000) (Doc View)</button>
+              <button class="pill" data-filter="above-avg"><i class="fa-solid fa-arrow-up-right-dots"></i> Above Average Amount (Doc Subquery)</button>
+            </div>
+            <div class="view-actions">
+              <div class="filter-input-group">
+                <input type="number" id="filterAccountInput" placeholder="Filter by Account ID..." style="width: 170px;">
+                <button class="btn btn-secondary btn-sm" id="btnProcAccountTx" title="Calls Stored Procedure 3">
+                  <i class="fa-solid fa-magnifying-glass"></i> View (Proc 3)
+                </button>
+              </div>
+              <button class="btn btn-primary" id="btnOpenAddTransactionModal">
+                <i class="fa-solid fa-plus"></i> New Transaction
+              </button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="data-table" id="transactionsTable">
+                  <thead>
+                    <tr>
+                      <th>Tx ID</th>
+                      <th>Account ID</th>
+                      <th>Customer Name</th>
+                      <th>Type</th>
+                      <th>Amount (₹)</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="6" class="text-center py-4">Loading transaction records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: LOANS ==================== -->
+        <section id="view-loans" class="content-view">
+          <div class="view-header">
+            <div class="filter-pills" id="loanFilters">
+              <button class="pill active" data-filter="all">All Loans (Doc View)</button>
+              <button class="pill" data-filter="above-avg"><i class="fa-solid fa-chart-line"></i> Above Average Amount (Doc Subquery)</button>
+              <button class="pill" data-filter="highest"><i class="fa-solid fa-crown"></i> Highest Borrowers (Doc Report)</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="data-table" id="loansTable">
+                  <thead>
+                    <tr>
+                      <th>Loan ID</th>
+                      <th>Customer ID</th>
+                      <th>Customer Name</th>
+                      <th>Contact Phone</th>
+                      <th>Loan Amount (₹)</th>
+                      <th>Interest Rate (%)</th>
+                      <th>Loan Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td colspan="7" class="text-center py-4">Loading loan records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: STAFF & BRANCHES ==================== -->
+        <section id="view-employees" class="content-view">
+          <div class="dashboard-split">
+            <!-- Staff Section -->
+            <div class="card table-card flex-2">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Bank Employees (Join with Branches)</h3>
+                  <p class="card-subtitle">Staff management and branch assignments</p>
+                </div>
+                <div class="filter-pills" id="employeeFilters">
+                  <button class="pill active" data-filter="all">All Employees</button>
+                  <button class="pill" data-filter="post-2022">Joined After 2022 (Doc Query)</button>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="employeesTable">
+                    <thead>
+                      <tr>
+                        <th>Emp ID</th>
+                        <th>Name</th>
+                        <th>Position</th>
+                        <th>Branch</th>
+                        <th>Salary (₹)</th>
+                        <th>Joining Date</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td colspan="6" class="text-center py-4">Loading staff records...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Branches Section -->
+            <div class="card table-card flex-1">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Branches & Total Deposits</h3>
+                  <p class="card-subtitle">Branch locations and deposit rankings</p>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="branchesTable">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Branch Name</th>
+                        <th>Location</th>
+                        <th>Deposits (₹)</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td colspan="5" class="text-center py-4">Loading branch records...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: DATABASE VIEWS ==================== -->
+        <section id="view-views" class="content-view">
+          <div class="view-header">
+            <div class="filter-pills" id="dbViewsTabs">
+              <button class="pill active" data-target="vw_customer_accounts">1. vw_customer_accounts</button>
+              <button class="pill" data-target="vw_transaction_details">2. vw_transaction_details</button>
+              <button class="pill" data-target="vw_customer_loans">3. vw_customer_loans</button>
+              <button class="pill" data-target="vw_total_balance_per_customer">4. vw_total_balance_per_customer</button>
+              <button class="pill" data-target="vw_high_value_transactions">5. vw_high_value_transactions</button>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="viewTitleText">View: vw_customer_accounts</h3>
+                <p class="card-subtitle" id="viewDescText">Consolidates customer profile with account type, balance, and assigned branch.</p>
+              </div>
+              <span class="badge badge-primary">SQL View</span>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="data-table" id="dbViewsDataTable">
+                  <thead>
+                    <tr id="dbViewsThead"></tr>
+                  </thead>
+                  <tbody id="dbViewsTbody">
+                    <tr><td class="text-center py-4">Select a view to examine records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 8: SQL RUNNER CONSOLE ==================== -->
+        <section id="view-sql-runner" class="content-view">
+          <div class="sql-console-grid">
+            <!-- Left Side: Pre-canned Queries Selector -->
+            <div class="card sql-sidebar-card">
+              <div class="card-header">
+                <h3 class="card-title">Document Query Library</h3>
+                <p class="card-subtitle">Click any requirement to load & execute</p>
+              </div>
+              <div class="card-body p-0 sql-presets-list" id="sqlPresetsList">
+                <!-- Group 1: Basic Queries -->
+                <div class="sql-group-header">1. BASIC QUERIES</div>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Accounts WHERE balance > 50000.00 ORDER BY balance DESC;">
+                  <i class="fa-solid fa-play"></i> Accounts with balance > 50,000
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Customers WHERE address LIKE '%Hyderabad%' ORDER BY name;">
+                  <i class="fa-solid fa-play"></i> Customers from Hyderabad
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Accounts WHERE account_type = 'Savings' ORDER BY balance DESC;">
+                  <i class="fa-solid fa-play"></i> List Savings Accounts
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Employees WHERE joining_date > '2022-12-31' ORDER BY joining_date;">
+                  <i class="fa-solid fa-play"></i> Employees joined after 2022
+                </button>
+
+                <!-- Group 2: Joins -->
+                <div class="sql-group-header">2. JOINS</div>
+                <button class="sql-preset-btn" data-sql="SELECT c.customer_id, c.name, a.account_id, a.account_type, a.balance FROM Customers c JOIN Accounts a ON c.customer_id = a.customer_id;">
+                  <i class="fa-solid fa-play"></i> Customer name with their accounts
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT a.account_id, a.account_type, t.transaction_id, t.transaction_type, t.amount, t.transaction_date FROM Accounts a JOIN Transactions t ON a.account_id = t.account_id ORDER BY t.transaction_date DESC;">
+                  <i class="fa-solid fa-play"></i> Account with transaction details
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT l.loan_id, l.loan_amount, l.interest_rate, c.name, c.phone FROM Loans l JOIN Customers c ON l.customer_id = c.customer_id;">
+                  <i class="fa-solid fa-play"></i> Loan details with customer info
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT e.employee_id, e.employee_name, e.position, b.branch_name, b.location FROM Employees e LEFT JOIN Branches b ON e.branch_id = b.branch_id;">
+                  <i class="fa-solid fa-play"></i> Employees with their branch
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT c.name, a.account_id, t.transaction_id, t.transaction_type, t.amount FROM Customers c JOIN Accounts a ON c.customer_id = a.customer_id JOIN Transactions t ON a.account_id = t.account_id;">
+                  <i class="fa-solid fa-play"></i> Customers with their transactions
+                </button>
+
+                <!-- Group 3: Aggregate Functions -->
+                <div class="sql-group-header">3. AGGREGATE FUNCTIONS</div>
+                <button class="sql-preset-btn" data-sql="SELECT COUNT(*) AS total_customers FROM Customers;">
+                  <i class="fa-solid fa-play"></i> Count total number of customers
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT ROUND(AVG(balance), 2) AS average_account_balance FROM Accounts;">
+                  <i class="fa-solid fa-play"></i> Find average account balance
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT SUM(loan_amount) AS total_loan_portfolio FROM Loans;">
+                  <i class="fa-solid fa-play"></i> Calculate total loan amount
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT COUNT(*) AS total_transactions FROM Transactions;">
+                  <i class="fa-solid fa-play"></i> Count total transactions
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT MAX(balance) AS highest_account_balance FROM Accounts;">
+                  <i class="fa-solid fa-play"></i> Find highest account balance
+                </button>
+
+                <!-- Group 4: Subqueries -->
+                <div class="sql-group-header">4. SUBQUERIES</div>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Customers WHERE customer_id NOT IN (SELECT DISTINCT customer_id FROM Accounts WHERE customer_id IS NOT NULL);">
+                  <i class="fa-solid fa-play"></i> Customers who have no accounts
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Accounts WHERE account_id NOT IN (SELECT DISTINCT account_id FROM Transactions WHERE account_id IS NOT NULL);">
+                  <i class="fa-solid fa-play"></i> Accounts with no transactions
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Accounts WHERE balance > (SELECT AVG(balance) FROM Accounts);">
+                  <i class="fa-solid fa-play"></i> Accounts with balance > average
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT c.name, l.loan_amount FROM Customers c JOIN Loans l ON c.customer_id = l.customer_id WHERE l.loan_amount > (SELECT AVG(loan_amount) FROM Loans);">
+                  <i class="fa-solid fa-play"></i> Customers with loan > average
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT * FROM Transactions WHERE amount > (SELECT AVG(amount) FROM Transactions);">
+                  <i class="fa-solid fa-play"></i> Transactions above average amount
+                </button>
+
+                <!-- Group 5: Stored Procedures -->
+                <div class="sql-group-header">5. STORED PROCEDURES</div>
+                <button class="sql-preset-btn" data-sql="CALL sp_display_account_transactions(101);">
+                  <i class="fa-solid fa-play"></i> sp_display_account_transactions(101)
+                </button>
+                <button class="sql-preset-btn" data-sql="CALL sp_list_customer_accounts(1);">
+                  <i class="fa-solid fa-play"></i> sp_list_customer_accounts(1)
+                </button>
+                <button class="sql-preset-btn" data-sql="CALL sp_calculate_total_bank_balance(@total);">
+                  <i class="fa-solid fa-play"></i> sp_calculate_total_bank_balance()
+                </button>
+
+                <!-- Group 6: Reports -->
+                <div class="sql-group-header">6. REPORTS / ANALYSIS</div>
+                <button class="sql-preset-btn" data-sql="SELECT c.customer_id, c.name, SUM(a.balance) AS total_balance FROM Customers c JOIN Accounts a ON c.customer_id = a.customer_id GROUP BY c.customer_id, c.name ORDER BY total_balance DESC LIMIT 5;">
+                  <i class="fa-solid fa-play"></i> Top 5 customers with highest balance
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT b.branch_name, b.location, SUM(a.balance) AS total_deposits FROM Branches b JOIN Accounts a ON b.branch_id = a.branch_id GROUP BY b.branch_id, b.branch_name, b.location ORDER BY total_deposits DESC;">
+                  <i class="fa-solid fa-play"></i> Branch with highest deposits
+                </button>
+                <button class="sql-preset-btn" data-sql="SELECT c.name, SUM(l.loan_amount) AS total_borrowed FROM Customers c JOIN Loans l ON c.customer_id = l.customer_id GROUP BY c.customer_id, c.name ORDER BY total_borrowed DESC;">
+                  <i class="fa-solid fa-play"></i> Highest loan customers
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Side: Code Editor & Results Output -->
+            <div class="sql-editor-container">
+              <div class="card sql-editor-card">
+                <div class="card-header">
+                  <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-terminal text-primary"></i>
+                    <strong>Interactive SQL Query Terminal</strong>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button class="btn btn-sm btn-secondary" id="btnClearSql">Clear</button>
+                    <button class="btn btn-sm btn-primary" id="btnRunSql">
+                      <i class="fa-solid fa-play"></i> Run Query (Ctrl+Enter)
+                    </button>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <textarea id="sqlInput" class="sql-code-editor" spellcheck="false" placeholder="Write your SQL SELECT, SHOW, or CALL statement here..."></textarea>
+                </div>
+              </div>
+
+              <div class="card sql-results-card">
+                <div class="card-header">
+                  <div class="flex items-center gap-3">
+                    <strong>Query Results</strong>
+                    <span id="sqlExecutionMeta" class="text-muted text-sm">Execute a query to see results</span>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive sql-results-scroll">
+                    <table class="data-table" id="sqlResultsTable">
+                      <thead><tr id="sqlResultsThead"></tr></thead>
+                      <tbody id="sqlResultsTbody">
+                        <tr><td class="text-center py-6 text-muted">Ready to execute SQL query. Click a preset on the left or type your own.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 9: REPORTS ==================== -->
+        <section id="view-reports" class="content-view">
+          <div class="reports-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Top 5 Highest Balance Customers</h3>
+                  <p class="card-subtitle">Doc Report 1</p>
+                </div>
+                <i class="fa-solid fa-trophy text-amber text-xl"></i>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="reportTopCustomersTable">
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Accounts</th>
+                        <th>Total Balance (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Most Active Customers</h3>
+                  <p class="card-subtitle">Doc Report 2 (By transaction count)</p>
+                </div>
+                <i class="fa-solid fa-bolt text-blue text-xl"></i>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="reportActiveCustomersTable">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Total Txns</th>
+                        <th>Deposited (₹)</th>
+                        <th>Withdrawn (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Highest Loan Borrowers</h3>
+                  <p class="card-subtitle">Doc Report 6</p>
+                </div>
+                <i class="fa-solid fa-landmark text-emerald text-xl"></i>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="reportHighestLoansTable">
+                    <thead>
+                      <tr>
+                        <th>Customer</th>
+                        <th>Total Loans</th>
+                        <th>Borrowed Principal (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Monthly Transaction Volumes</h3>
+                  <p class="card-subtitle">Doc Report 3</p>
+                </div>
+                <i class="fa-solid fa-calendar-days text-purple text-xl"></i>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="data-table" id="reportMonthlyTxTable">
+                    <thead>
+                      <tr>
+                        <th>Month</th>
+                        <th>Type</th>
+                        <th>Count</th>
+                        <th>Total Volume (₹)</th>
+                        <th>Avg (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Add Customer (Stored Procedure 1) -->
+  <div class="modal" id="modalAddCustomer">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3>Register New Customer</h3>
+          <p class="text-sm text-muted">Executes Stored Procedure <code>sp_insert_customer</code></p>
+        </div>
+        <button class="modal-close" data-close="modalAddCustomer">&times;</button>
+      </div>
+      <form id="formAddCustomer">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Customer ID</label>
+            <input type="number" id="custModalId" required placeholder="e.g. 10">
+          </div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="custModalName" required placeholder="e.g. Aditi Sharma">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="custModalEmail" required placeholder="e.g. aditi@example.com">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="custModalPhone" placeholder="e.g. 9876543220">
+          </div>
+          <div class="form-group">
+            <label>Address / City</label>
+            <input type="text" id="custModalAddress" placeholder="e.g. Madhapur, Hyderabad">
+          </div>
+          <div class="form-group">
+            <label>Registration Date</label>
+            <input type="date" id="custModalDate">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalAddCustomer">Cancel</button>
+          <button type="submit" class="btn btn-primary">Execute Procedure</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Update Account Balance (Stored Procedure 2) -->
+  <div class="modal" id="modalUpdateBalance">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3>Update Account Balance</h3>
+          <p class="text-sm text-muted">Executes Stored Procedure <code>sp_update_account_balance</code></p>
+        </div>
+        <button class="modal-close" data-close="modalUpdateBalance">&times;</button>
+      </div>
+      <form id="formUpdateBalance">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Account ID</label>
+            <input type="number" id="balModalAccountId" required placeholder="e.g. 101">
+          </div>
+          <div class="form-group">
+            <label>New Balance (₹)</label>
+            <input type="number" step="0.01" id="balModalAmount" required placeholder="e.g. 85000.00">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalUpdateBalance">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update via Procedure</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Change Email (Doc Update Req) -->
+  <div class="modal" id="modalChangeEmail">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3>Change Customer Email</h3>
+          <p class="text-sm text-muted">Executes Doc Update Query</p>
+        </div>
+        <button class="modal-close" data-close="modalChangeEmail">&times;</button>
+      </div>
+      <form id="formChangeEmail">
+        <div class="modal-body">
+          <input type="hidden" id="emailModalCustId">
+          <div class="form-group">
+            <label>Customer ID</label>
+            <input type="text" id="emailModalCustIdDisplay" disabled>
+          </div>
+          <div class="form-group">
+            <label>New Email Address</label>
+            <input type="email" id="emailModalInput" required placeholder="new.email@example.com">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalChangeEmail">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Email</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Update Branch Location (Doc Update Req) -->
+  <div class="modal" id="modalUpdateBranch">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3>Update Branch Location</h3>
+          <p class="text-sm text-muted">Executes Doc Update Query</p>
+        </div>
+        <button class="modal-close" data-close="modalUpdateBranch">&times;</button>
+      </div>
+      <form id="formUpdateBranch">
+        <div class="modal-body">
+          <input type="hidden" id="branchModalId">
+          <div class="form-group">
+            <label>Branch ID</label>
+            <input type="text" id="branchModalIdDisplay" disabled>
+          </div>
+          <div class="form-group">
+            <label>New Location</label>
+            <input type="text" id="branchModalLocation" required placeholder="e.g. Cyberabad, Hyderabad">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalUpdateBranch">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Location</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Transaction -->
+  <div class="modal" id="modalNewTransaction">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3>Record New Transaction</h3>
+          <p class="text-sm text-muted">Creates ledger entry & updates account balance</p>
+        </div>
+        <button class="modal-close" data-close="modalNewTransaction">&times;</button>
+      </div>
+      <form id="formNewTransaction">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Transaction ID</label>
+            <input type="number" id="txModalId" required placeholder="e.g. 1014">
+          </div>
+          <div class="form-group">
+            <label>Target Account ID</label>
+            <input type="number" id="txModalAccountId" required placeholder="e.g. 101">
+          </div>
+          <div class="form-group">
+            <label>Transaction Type</label>
+            <select id="txModalType" required>
+              <option value="Deposit">Deposit (+)</option>
+              <option value="Withdrawal">Withdrawal (-)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" step="0.01" id="txModalAmount" required placeholder="e.g. 15000.00">
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="txModalDate">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalNewTransaction">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Customer Accounts (Procedure 5) -->
+  <div class="modal" id="modalCustomerAccounts">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Customer Accounts Summary</h3>
+          <p class="text-sm text-muted">Result from <code>sp_list_customer_accounts</code></p>
+        </div>
+        <button class="modal-close" data-close="modalCustomerAccounts">&times;</button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="table-responsive">
+          <table class="data-table" id="custAccountsProcTable">
+            <thead>
+              <tr>
+                <th>Account ID</th>
+                <th>Type</th>
+                <th>Balance (₹)</th>
+                <th>Opening Date</th>
+                <th>Branch</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalCustomerAccounts">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
